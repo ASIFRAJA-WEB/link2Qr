@@ -1,0 +1,22 @@
+{
+  "name": "Link2QR — Offline QR Studio",
+  "short_name": "Link2QR",
+  "description": "100% offline, privacy-first QR code generator for Links, UPI, Wi-Fi, and WhatsApp.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0F211F",
+  "theme_color": "#0F211F",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./assets/link2Qr.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/link2Qr.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="theme-color" content="#0F211F">
+  <title>Link2QR — Offline QR Studio</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./qrcode.min.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div>
+        <div class="eyebrow">Offline QR Studio v3</div>
+        <h1>Link<span>2</span>QR</h1>
+      </div>
+      <button class="btn-icon" id="themeToggle" type="button" title="Toggle theme" aria-label="Toggle dark/light theme">☀️</button>
+    </header>
+    <p class="sub">Generate Link, UPI, Wi-Fi, and WhatsApp QR codes right on your device.</p>
+
+    <div class="card">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="link" type="button" role="tab">Link</button>
+        <button class="tab" data-tab="upi" type="button" role="tab">UPI</button>
+        <button class="tab" data-tab="wifi" type="button" role="tab">Wi-Fi</button>
+        <button class="tab" data-tab="wa" type="button" role="tab">WhatsApp</button>
+      </div>
+
+      <!-- Link -->
+      <div class="panel active" id="panel-link">
+        <div class="field">
+          <label for="linkInput">URL or text</label>
+          <div class="input-row">
+            <input type="text" id="linkInput" placeholder="https://example.com" autocomplete="off" spellcheck="false" />
+            <button class="btn btn-paste" id="pasteBtn" type="button">Paste</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- UPI -->
+      <div class="panel" id="panel-upi">
+        <div class="field">
+          <label for="upiId">UPI ID</label>
+          <input type="text" id="upiId" placeholder="name@upi" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="upiName">Payee Name</label>
+          <input type="text" id="upiName" placeholder="Your Name" />
+        </div>
+        <div class="field">
+          <label for="upiAmount">Amount (₹, optional)</label>
+          <input type="number" id="upiAmount" placeholder="100" min="0" step="any" />
+        </div>
+      </div>
+
+      <!-- Wi-Fi -->
+      <div class="panel" id="panel-wifi">
+        <div class="field">
+          <label for="wifiSsid">Network Name (SSID)</label>
+          <input type="text" id="wifiSsid" placeholder="Home_WiFi" />
+        </div>
+        <div class="field">
+          <label for="wifiPass">Password</label>
+          <input type="password" id="wifiPass" placeholder="••••••••" />
+        </div>
+        <div class="field">
+          <label for="wifiEnc">Security</label>
+          <select id="wifiEnc">
+            <option value="WPA">WPA / WPA2</option>
+            <option value="WEP">WEP</option>
+            <option value="nopass">No Password</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- WhatsApp -->
+      <div class="panel" id="panel-wa">
+        <div class="field">
+          <label for="waPhone">Phone (with country code)</label>
+          <input type="text" id="waPhone" placeholder="1234567890" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="waMsg">Pre-filled Message (optional)</label>
+          <input type="text" id="waMsg" placeholder="Hi! I saw your QR code." />
+        </div>
+      </div>
+
+      <!-- Custom Stamp Title & Logo -->
+      <div class="field">
+        <label for="customCaption">Stamp Title (optional)</label>
+        <input type="text" id="customCaption" placeholder="e.g. Scan for Wi-Fi / Pay Here" />
+      </div>
+
+      <div class="logo-row">
+        <label class="btn btn-ghost logo-upload-btn" for="logoInput">
+          🖼️ <span id="logoLabel">Add Center Logo</span>
+        </label>
+        <input type="file" id="logoInput" accept="image/*" hidden />
+        <button class="btn btn-ghost btn-clear" id="removeLogoBtn" type="button" hidden>Remove</button>
+      </div>
+
+      <!-- Customization -->
+      <div class="custom-row">
+        <div class="color-pick">
+          <input type="color" id="fgColor" value="#12211F" aria-label="QR color" />
+          <span>QR</span>
+        </div>
+        <div class="color-pick">
+          <input type="color" id="bgColor" value="#FFFFFF" aria-label="Background color" />
+          <span>BG</span>
+        </div>
+        <select id="ecLevel" aria-label="Error correction level">
+          <option value="M">EC: M</option>
+          <option value="L">EC: L</option>
+          <option value="Q">EC: Q</option>
+          <option value="H">EC: H</option>
+        </select>
+      </div>
+
+      <button class="btn btn-primary" id="generateBtn" type="button">⚡ Generate QR</button>
+
+      <div class="actions">
+        <button class="btn btn-ghost" id="savePngBtn" type="button" disabled>💾 PNG</button>
+        <button class="btn btn-ghost" id="saveStampBtn" type="button" disabled>🖼️ Stamp</button>
+        <button class="btn btn-ghost" id="saveSvgBtn" type="button" disabled>📐 SVG</button>
+      </div>
+      <div class="actions-secondary">
+        <button class="btn btn-ghost" id="shareBtn" type="button" disabled>📤 Share</button>
+        <button class="btn btn-ghost btn-clear" id="clearBtn" type="button">🧹 Clear</button>
+      </div>
+    </div>
+
+    <div id="emptyState" class="empty-state">Your QR code will appear here.</div>
+
+    <div class="stamp-wrap">
+      <div class="stamp" id="stamp">
+        <div class="stamp-canvas" id="qrcode"></div>
+        <div class="stamp-caption" id="stampCaption"></div>
+      </div>
+    </div>
+
+    <div class="history" id="historyWrap" hidden>
+      <div class="history-head">
+        <h2>Recent History</h2>
+        <button class="history-clear" id="historyClearBtn" type="button">Clear All</button>
+      </div>
+      <input type="text" id="historySearch" class="history-search" placeholder="Search history..." />
+      <div class="history-list" id="historyList"></div>
+    </div>
+
+    <div class="offline-note"><span class="dot"></span> 100% on-device • Privacy first</div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
