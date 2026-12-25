@@ -26,6 +26,7 @@
         <button class="tab" data-tab="upi" type="button" role="tab">UPI</button>
         <button class="tab" data-tab="wifi" type="button" role="tab">Wi-Fi</button>
         <button class="tab" data-tab="wa" type="button" role="tab">WhatsApp</button>
+        <button class="tab" data-tab="photo">Photo</button>
       </div>
 
       <!-- Link -->
@@ -86,6 +87,26 @@
           <input type="text" id="waMsg" placeholder="Hi! I saw your QR code." />
         </div>
       </div>
+<!-- Photo Tab Content -->
+<!-- Photo -->
+<div class="panel" id="panel-photo">
+  <div class="field">
+    <label for="photoInput">UPLOAD PHOTO</label>
+    <div class="photo-upload-box">
+      <input type="file" id="photoInput" accept="image/*" hidden />
+      <label for="photoInput" class="photo-pick-btn">
+        📷 Choose Photo
+      </label>
+      <span id="photoFileName" class="photo-file-name">No photo selected</span>
+    </div>
+  </div>
+  <div class="field">
+    <button type="button" id="uploadPhotoBtn" class="photo-generate-btn">
+      ⚡ Upload &amp; Generate QR
+    </button>
+    <p id="photoStatus" class="photo-status"></p>
+  </div>
+</div>
 
       <!-- Custom Stamp Title & Logo -->
       <div class="field">

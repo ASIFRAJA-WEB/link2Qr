@@ -337,6 +337,63 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') clearAll();
   });
+  const IMGBB_API_KEY = "723f70de978141bc49801f16074347ee";
+
+  const uploadPhotoBtn = document.getElementById("uploadPhotoBtn");
+  const photoInput = document.getElementById("photoInput");
+
+  if (photoInput) {
+    photoInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      const nameEl = document.getElementById("photoFileName");
+      if (nameEl) nameEl.textContent = file ? file.name : "No photo selected";
+    });
+  }
+
+  if (uploadPhotoBtn) {
+    uploadPhotoBtn.addEventListener("click", async () => {
+      const statusEl = document.getElementById("photoStatus");
+      const file = photoInput ? photoInput.files[0] : null;
+
+      if (!file) {
+        statusEl.textContent = "FIRST SELECT A PHOTO !";
+        return;
+      }
+
+      if (!IMGBB_API_KEY || IMGBB_API_KEY === "UNGA_IMGBB_API_KEY_INGA_PODUNGA") {
+        statusEl.textContent = "ImgBB API Key podala bro!";
+        return;
+      }
+
+      statusEl.textContent = "Uploading...";
+
+      const formData = new FormData();
+      formData.append("image", file);
+
+      try {
+        const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          const imageUrl = data.data.url;
+          const displayLabel = customCaption.value.trim() || file.name;
+          statusEl.textContent = "Link ready: " + imageUrl;
+
+          renderQr(imageUrl, displayLabel);
+          saveToHistory({ type: 'PHOTO', payload: imageUrl, label: displayLabel });
+          showToast('Photo QR generated!');
+        } else {
+          statusEl.textContent = "Upload fail: " + (data.error?.message || "Please try again.");
+        }
+      } catch (err) {
+        statusEl.textContent = "Error: " + err.message;
+        console.error(err);
+      }
+    });
+  }
 
   renderHistory();
 })();
